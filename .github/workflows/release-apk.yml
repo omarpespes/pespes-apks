@@ -1,0 +1,22 @@
+name: release-apk
+on:
+  push:
+    paths:
+      - '.github/workflows/release-apk.yml'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download APK
+        run: curl -fSL --retry 3 -o bassbass-v11.apk "https://tmpfiles.org/dl/1798745292.1488e9b1b19dcee6/w0eJAL21oFYr/bassbass-v11.apk"
+      - name: Verify size and sha256
+        run: |
+          test "$(stat -c%s bassbass-v11.apk)" -eq 83816480
+          echo "7e3d5f31899e329d5a0c02f1843d64ac7dbd74362ef6bf758074566440b66d21  bassbass-v11.apk" | sha256sum -c -
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create v11 bassbass-v11.apk --title "بسبس v11" --notes "نسخة v11 مع فيديوهات المشاهد."
